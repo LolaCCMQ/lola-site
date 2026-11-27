@@ -42,6 +42,8 @@ body{margin:0;background:var(--cream);font-family:'Fraunces',Georgia,serif;color
 .ob{margin:5px 0 0;font-size:11.5px;color:#3f7a44;font-style:italic;line-height:1.25;}
 .bdg{font-family:Arial,sans-serif;font-size:9px;font-weight:bold;border-radius:10px;padding:1px 6px;}
 .bdg.veg{background:#e3f0df;color:#3c5a40;} .bdg.zero{background:#e6eef5;color:#2b6ca3;}
+.bdg.vgt{background:#fbeedb;color:#9a5b12;} .bdg.fav{background:none;color:#b3262b;font-size:12px;padding:0 2px;} .bdg.gel{background:#e8f1fb;color:#2b6ca3;}
+.legenda{max-width:1040px;margin:12px auto 0;text-align:center;font-family:Arial,sans-serif;font-size:11.5px;color:var(--muted);display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
 .state{text-align:center;color:var(--muted);font-family:Arial,sans-serif;padding:40px;}
 .statusbar{max-width:1040px;margin:14px auto 0;font-family:Arial,sans-serif;font-size:12px;color:#7a5b13;background:#fff7e6;border:1px solid #f0dca8;border-radius:8px;padding:8px 12px;text-align:center;}
 </style><style id="embedcss">html{background:#faf6ef}html.embed .hero{display:none!important}html.embed body{padding-top:0!important}</style><script>if(/[?&]embed/.test(location.search))document.documentElement.classList.add("embed");</script></head>
@@ -55,18 +57,23 @@ body{margin:0;background:var(--cream);font-family:'Fraunces',Georgia,serif;color
 <div class="wrap"><div class="statusbar" id="status"></div><div id="app"><div class="state">Carregando…</div></div></div>
 <script>
 const FN="https://mvjbsdpfjhywhaonvpfl.supabase.co/functions/v1/cardapio";
-const CAT=[["tapas","Tapas","Tapas","Tapas"],["pratos","Pratos","Main Dishes","Platos"],["combinho","Combinho","Combo","Combo"],
-["kids","Kids","Kids","Niños"],["lanches","Lanches","Sandwiches","Sándwiches"],["adicionais","Adicionais","Add-ons","Adicionales"],
-["doces","Doces","Desserts","Postres"],["churros","Churros","Churros","Churros"],["sem_alcool","Sem Álcool","Non-Alcoholic","Sin Alcohol"],
-["drinks","Drinks","Cocktails","Cócteles"],["cervejas","Cervejas","Beers","Cervezas"],["sangria","Sangria","Sangria","Sangría"],
-["cafes","Cafés","Coffee","Cafés"],["cafes_veganos","Cafés Veganos","Vegan Coffee","Cafés Veganos"]];
+const CAT=[["tapas","Tapas","Tapas","Tapas"],["miro","Miró do Centro","Miró do Centro","Miró do Centro"],["quesos","Tapas, Quesos y Vinos","Tapas, Cheese & Wine","Tapas, Quesos y Vinos"],
+["pratos","Pratos","Main Dishes","Platos"],["adicionais","Adicionais","Add-ons","Adicionales"],["combinho","Combinho","Combo","Combo"],
+["kids","Pratos Kids","Kids Menu","Menú Infantil"],["lanches","Lanches","Sandwiches","Sándwiches"],
+["doces","Sobremesas","Desserts","Postres"],["churros","Churros","Churros","Churros"],
+["cafes","Cafés","Coffee","Cafés"],["cafes_veganos","Cafés Veganos","Vegan Coffee","Cafés Veganos"],
+["sangria","Sangrias","Sangria","Sangrías"],["cervejas","Cervejas","Beers","Cervezas"],["sem_alcool","Sem Álcool","Non-Alcoholic","Sin Alcohol"],
+["drinks","Drinks","Cocktails","Cócteles"]];
 const LI={pt:1,en:2,es:3};
 let LANG="pt", DATA=[];
 function money(v){return "R$ "+(""+v).replace(".",",");}
-function price(it){if(it.precos_variantes){const L={taca:"taça",jarra:"jarra",individual:"individual",maior:"p/ dividir"};return Object.entries(it.precos_variantes).map(([k,v])=>(L[k]||k)+" <b>"+money(v)+"</b>").join("<br>");}if(it.preco==null)return "";return "<b>"+(it.categoria==="combinho"?"+":"")+money(it.preco)+"</b>";}
-function badges(it){let h="";(it.tags||[]).forEach(t=>{if(t==="vegano")h+=' <span class="bdg veg">🌱</span>';if(t==="zero_alcool")h+=' <span class="bdg zero">0%</span>';});return h;}
+function price(it){if(it.precos_variantes){const LV={pt:{taca:"taça",jarra:"jarra",individual:"individual",maior:"p/ dividir"},en:{taca:"glass",jarra:"pitcher",individual:"individual",maior:"to share"},es:{taca:"copa",jarra:"jarra",individual:"individual",maior:"para compartir"}};const L=LV[LANG]||LV.pt;return Object.entries(it.precos_variantes).map(([k,v])=>(L[k]||k)+" <b>"+money(v)+"</b>").join("<br>");}if(it.preco==null)return "";return "<b>"+(it.categoria==="combinho"?"+":"")+money(it.preco)+"</b>";}
+const TIT={pt:{favorito:"favorito do Lola",vegano:"vegano",vegetariano:"vegetariano",gelado:"gelado",zero_alcool:"sem álcool"},en:{favorito:"Lola favorite",vegano:"vegan",vegetariano:"vegetarian",gelado:"iced",zero_alcool:"alcohol-free"},es:{favorito:"favorito del Lola",vegano:"vegano",vegetariano:"vegetariano",gelado:"frío",zero_alcool:"sin alcohol"}};
+const BDG={favorito:'<span class="bdg fav">❤</span>',vegano:'<span class="bdg veg">🌱</span>',vegetariano:'<span class="bdg vgt">🥕</span>',gelado:'<span class="bdg gel">❄</span>',zero_alcool:'<span class="bdg zero">0%</span>'};
+function badges(it){let h="";(it.tags||[]).forEach(t=>{if(BDG[t])h+=' <span title="'+((TIT[LANG]||TIT.pt)[t]||'')+'">'+BDG[t]+'</span>';});return h;}
+function legenda(){const T=TIT[LANG]||TIT.pt;return '<div class="legenda">'+['favorito','vegano','vegetariano','gelado'].map(k=>'<span>'+BDG[k]+' '+T[k]+'</span>').join('')+'</div>';}
 function render(){
-const app=document.getElementById('app'); let html='';
+const app=document.getElementById('app'); let html=legenda();
 CAT.forEach(c=>{const key=c[0];let items=DATA.filter(d=>d.categoria===key).sort((a,b)=>a.ordem-b.ordem);if(!items.length)return;
 const lbl=c[LI[LANG]];const one=items.length===1?" one":"";
 html+='<section class="sec"><h2 class="cat">'+lbl+'</h2><div class="grid'+one+'">';
