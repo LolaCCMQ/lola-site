@@ -375,8 +375,17 @@ async function enviar(){
    +'</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent(waTexto())+'">Mandar o resumo no WhatsApp</a></div>';
   window.scrollTo({top:0,behavior:'smooth'});
 }
+// prévia: atalho por link — ?previa=1&evento=brunch&passo=menu&servico=buffet
+function atalhoPrevia(){
+  var q=new URLSearchParams(location.search), ev=q.get('evento'), ps=q.get('passo'), sv=q.get('servico');
+  if(!ev&&!ps)return false;
+  if(ev){var p=PAC.find(function(x){return norm(x.nome).indexOf(norm(ev))===0||norm(x.nome)===norm(ev);});if(p)S.pacote=p.id;}
+  if(sv){var s2=servicos().find(function(x){return norm(x.nome).indexOf(norm(sv))===0||x.id===sv;});if(s2)S.servico=s2.id;}
+  var i=PASSOS.indexOf(ps||'menu'); irPara(i<0?PASSOS.indexOf('menu'):i); return true;
+}
 carregar().then(function(){
   if(!PAC.length)throw new Error('sem pacotes');
+  if(PREVIA&&atalhoPrevia())return;
   render();
 }).catch(function(e){console.error(e);
   document.getElementById('app').innerHTML='<div class="step" style="text-align:center"><h2>Vamos montar juntos</h2><p class="sub" style="font-size:16px">Nosso montador de eventos está passando por uma atualização. Chama a gente no WhatsApp que a equipe de eventos monta a proposta com você.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/'+WHATS+'?text='+encodeURIComponent('Oi! Quero fazer um orçamento de evento no Lola.')+'">Falar no WhatsApp</a></div>';
