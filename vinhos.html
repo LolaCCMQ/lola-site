@@ -31,6 +31,8 @@ body{font-family:'Fraunces',Georgia,serif;color:var(--ink);background:var(--crea
 .taca b{color:var(--red);}
 .sec{margin-top:34px;}
 .cat{color:var(--gold);text-align:center;font-weight:600;font-size:27px;font-variation-settings:"opsz" 144;}
+.csub{text-align:center;font-family:Arial,sans-serif;font-size:12px;letter-spacing:1px;color:#9a8f7c;margin-top:4px;}
+.tc{font-size:13px;}
 .cat:after{content:"";display:block;width:46px;height:2px;background:var(--gold);opacity:.6;margin:8px auto 0;}
 .cols{columns:2;column-gap:34px;margin-top:18px;}
 @media(max-width:720px){.cols{columns:1;}}
@@ -46,19 +48,21 @@ body{font-family:'Fraunces',Georgia,serif;color:var(--ink);background:var(--crea
 <nav class="nav"><span class="logo">Lola CCMQ</span><div class="links"><a href="#">Início</a><a href="#">Menu</a><a href="#">Reservas</a><a href="#">Eventos</a><a href="#">Lojinha</a><a href="#">Trabalhe Conosco</a><a href="#">FAQ</a><a href="#">Contato</a></div></nav>
 <div class="top"><div class="kick">Vindima · Terraço · No alto</div><h1>Carta de Vinhos</h1><p>Uma seleção de rótulos gaúchos, escolhidos pra harmonizar com a nossa cozinha.</p></div>
 <div class="wrap"><div id="app"><div class="state">Carregando a carta…</div></div></div>
-<div class="taca">🍷 <b>Vinho em taça · R$ 29</b> (150 ml) — Branco: Wild Trebbiano Miolo · Rosé: Aurora Merlot Rosé · Tinto: Espaço Tempo Cabernet Sauvignon</div>
+<div class="taca" id="taca" style="display:none"></div>
 <footer class="foot">www.lolabar.com.br · Lola CCMQ · Porto Alegre – RS<br>@lolaccmq</footer>
 <script>
 const FN="https://mvjbsdpfjhywhaonvpfl.supabase.co/functions/v1/vinhos";
-const ORDER=[["espumante","Espumantes"],["branco","Brancos"],["rose","Rosés"],["tinto","Tintos"]];
+const ORDER=[["branco","Brancos","leves, cítricos e minerais"],["rose","Rosés","frescos, florais e versáteis"],["espumante","Espumantes","bolhas, brindes e pôr do sol"],["tinto","Tintos","encorpados, intensos e de guarda"]];
+const TACA_PRECO="R$ 31";
 function money(v){return "R$ "+(""+v).replace(".",",");}
 fetch(FN).then(r=>r.json()).then(j=>{
 const it=(j.items||[]).filter(function(x){return x.em_estoque!==false;});const app=document.getElementById('app');let html='';
-ORDER.forEach(([t,lbl])=>{const ws=it.filter(x=>x.tipo===t);if(!ws.length)return;
-html+='<section class="sec"><h2 class="cat">'+lbl+'</h2><div class="cols">';
-ws.forEach(w=>{var meta=[w.vinicola,w.regiao].filter(Boolean).join(' · ');html+='<div class="w"><div class="wh"><span class="wn">'+w.nome+'</span><span class="wp">'+money(w.preco)+'</span></div>'+(meta?'<div class="wr">'+meta+'</div>':'')+(w.descricao?'<div class="wd">'+w.descricao+'</div>':'')+'</div>';});
+ORDER.forEach(([t,lbl,sub])=>{const ws=it.filter(x=>x.tipo===t);if(!ws.length)return;
+html+='<section class="sec"><h2 class="cat">'+lbl+'</h2>'+(sub?'<div class="csub">— '+sub+' —</div>':'')+'<div class="cols">';
+ws.forEach(w=>{var meta=[w.vinicola,w.regiao].filter(Boolean).join(' · ');html+='<div class="w"><div class="wh"><span class="wn">'+w.nome+(w.em_taca?' <span class="tc" title="também em taça">🍷</span>':'')+'</span><span class="wp">'+money(w.preco)+'</span></div>'+(meta?'<div class="wr">'+meta+'</div>':'')+(w.descricao?'<div class="wd">'+w.descricao+'</div>':'')+'</div>';});
 html+='</div></section>';
 });
 app.innerHTML=html;
+const tc=it.filter(x=>x.em_taca);const tb=document.getElementById('taca');if(tc.length){tb.innerHTML='🍷 <b>Vinho em taça · '+TACA_PRECO+'</b> (150 ml) — '+tc.map(x=>x.nome).join(' · ')+'<br><span style="font-size:12px">os rótulos marcados com 🍷 na carta também saem em taça</span>';tb.style.display='';}
 }).catch(e=>{document.getElementById('app').innerHTML='<div class="state">Não consegui carregar a carta agora.</div>';});
 </script><script id="lolaH">(function(){function p(){try{var h=Math.max(document.body.scrollHeight,document.documentElement.scrollHeight,document.body.offsetHeight);parent.postMessage({lolaH:h},"*");}catch(e){}}window.addEventListener("load",p);window.addEventListener("resize",p);document.addEventListener("DOMContentLoaded",p);var n=0,iv=setInterval(function(){p();if(++n>30)clearInterval(iv);},400);try{new MutationObserver(p).observe(document.documentElement,{subtree:true,childList:true});}catch(e){}})();</script></body></html>
